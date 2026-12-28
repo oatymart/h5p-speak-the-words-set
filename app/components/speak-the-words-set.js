@@ -26,9 +26,12 @@ export default class SpeakTheWordsSet extends React.Component {
       : viewState.showingQuestions;
 
     this.state = {
-      viewState: initialState,
-      showingSolutions: false,
-      answeredSlides: []
+      viewState: props.parent.previousState ? props.parent.previousState.viewState : initialState,
+      showingSolutions: props.parent.previousState ? props.parent.previousState.showingSolutions : false,
+      answeredSlides: props.parent.previousState ? props.parent.previousState.questions.reduce((result, question, index) => {
+        if (question.answered) result.push(index);
+        return result;
+      }, []) : []
     };
 
     this.queueFocusQuestion = false;

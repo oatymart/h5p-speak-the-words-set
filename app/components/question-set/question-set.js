@@ -23,7 +23,7 @@ export default class QuestionSet extends React.Component {
     super(props);
 
     this.state = {
-      currentSlide: 0
+      currentSlide: props.parent.previousState ? props.parent.previousState.currentSlide : 0
     };
 
     // Reset slide index when retrying or showing solutions
@@ -39,6 +39,7 @@ export default class QuestionSet extends React.Component {
       });
     });
 
+    props.parent.questionSetComponent = this;
     this.queueFocus = false;
   }
 
@@ -91,6 +92,7 @@ export default class QuestionSet extends React.Component {
             return (
               // Create questions
               <Question
+                answeredSlides={this.props.answeredSlides}
                 question={question}
                 slideIndex={idx}
                 currentSlideIndex={this.state.currentSlide}

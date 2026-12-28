@@ -26,7 +26,8 @@ export default class Question extends React.Component {
 
     // Initializes instance of question, attached when component is mounted
     this.instance = H5P.newRunnable(props.question, props.parent.contentId, undefined, false, {
-      parent: props.parent
+      parent: props.parent,
+      previousState: props.parent.previousState && props.parent.previousState.questions[props.slideIndex]
     });
     props.parent.questionInstances.push(this.instance);
 
@@ -81,6 +82,13 @@ export default class Question extends React.Component {
     // Integrate with Question instance
     const $questionContainer = H5P.jQuery(this.el);
     this.instance.attach($questionContainer);
+    if (this.instance.restorePreviousState) {
+      this.instance.restorePreviousState();
+    }
+    if (this.props.slideIndex === this.lastIndex && this.props.answeredSlides &&
+        this.props.answeredSlides.length === this.props.parent.params.questions.length) {
+      this.instance.showButton('finish');
+    }
 
     // Listen for resize event and propagate them to parent
     this.instance.on('resize', (event) => {

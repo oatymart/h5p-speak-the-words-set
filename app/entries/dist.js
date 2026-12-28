@@ -44,9 +44,11 @@ H5P.SpeakTheWordsSet = (function (Question) {
    *
    * @param {Parameters} params
    * @param {number} contentId
+   * @param {object} extras
+   * @param {object} [extras.previousState]
    * @constructor
    */
-  function WrapperClass(params, contentId) {
+  function WrapperClass(params, contentId, extras) {
     this.questionWrapper = document.createElement('div');
     this.questionWrapper.className = 'h5p-speak-the-words-set';
 
@@ -76,6 +78,21 @@ H5P.SpeakTheWordsSet = (function (Question) {
     this.eventStore = new H5P.EventDispatcher();
     this.questionInstances = [];
     this.progressAnnouncers = [];
+
+    this.previousState = extras && extras.previousState;
+
+    this.getScore = () => this.questionInstances.reduce((sum, question) => sum + question.getScore(), 0);
+
+    this.getMaxScore = () => this.params.questions.length;
+
+    this.getCurrentState = () => ({
+      version: 1,
+      questionIds: this.params.questions.map(question => JSON.stringify([question.subContentId, question.library, question.params && question.params.question, question.params && question.params.acceptedAnswers, question.params && question.params.inputLanguage])),
+      questions: this.questionInstances.map(question => question.getCurrentState()),
+      viewState: this.setComponent ? this.setComponent.state.viewState : 1,
+      showingSolutions: this.setComponent ? this.setComponent.state.showingSolutions : false,
+      currentSlide: this.questionSetComponent ? this.questionSetComponent.state.currentSlide : 0
+    });
 
     /**
      * Resize wrapper
@@ -108,7 +125,7 @@ H5P.SpeakTheWordsSet = (function (Question) {
     }
     else {
       ReactDOM.render((
-        <SpeakTheWordsSet parent={this} />
+        <SpeakTheWordsSet parent={this} ref={component => this.setComponent = component} />
       ), this.questionWrapper);
     }
   }
